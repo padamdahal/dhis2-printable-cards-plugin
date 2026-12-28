@@ -8,10 +8,12 @@ const enrollmentId = params.get('enrollmentId');
 const programId = params.get('programId');
 const orgUnitId = params.get('orgUnitId');
 
-//console.log('TEI ID =>'+teiId);
-//console.log('ENROLLMENT ID =>'+enrollmentId);
-//console.log('PROGRAM ID =>'+programId);
-//console.log('ORG UNIT ID =>'+orgUnitId);
+/*
+console.log('TEI ID =>'+teiId);
+console.log('ENROLLMENT ID =>'+enrollmentId);
+console.log('PROGRAM ID =>'+programId);
+console.log('ORG UNIT ID =>'+orgUnitId);
+*/
 
 const iframe = window.frameElement;
 
