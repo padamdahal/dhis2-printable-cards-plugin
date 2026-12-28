@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datastore Sync — Patient Cards Admin</title>
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --surface-subtle: #eef3f2;
+      --ink: #122624;
+      --ink-soft: #4a6360;
+      --ink-faint: #758e8b;
+      --brand: #0b6e63;
+      --brand-hover: #08564d;
+      --brand-tint: #edf6f4;
+      --border: #d9e3e1;
+      --border-strong: #c1d0cd;
+      --ok: #157347;
+      --ok-bg: #ebf7f1;
+      --warn: #8a5300;
+      --warn-bg: #fdf5e6;
+      --danger: #a61e22;
+      --danger-bg: #fdf0f0;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-soft);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin-bottom: 32px;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sep {
+      color: var(--ink-faint);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 68ch;
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .panel-body {
+      padding: 24px;
+    }
+
+    /* Access Gate States */
+    .gate-panel {
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px;
+    }
+
+    .gate-panel h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .gate-panel p {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      color: var(--ink-soft);
+    }
+
+    .gate-panel p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .gate-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    input[type="url"],
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      transition: border-color 150ms ease;
+    }
+
+    input[type="url"],
+    input.mono-input {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+    }
+
+    input:hover {
+      border-color: var(--ink-soft);
+    }
+
+    input:focus {
+      border-color: var(--brand);
+    }
+
+    /* Auth Mode Segmented Control */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      gap: 4px;
+      width: fit-content;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(18, 38, 36, 0.08);
+    }
+
+    .form-footer {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .security-note {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Alerts */
+    .alert {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .alert.ok {
+      background: var(--ok-bg);
+      border-color: #b7dfc9;
+      color: var(--ok);
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      border-color: #eed4a3;
+      color: var(--warn);
+    }
+
+    .alert.error {
+      background: var(--danger-bg);
+      border-color: #ecc3c4;
+      color: var(--danger);
+    }
+
+    /* Keys Table */
+    .toolbar {
+      padding: 14px 20px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-meta {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      padding: 11px 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafcfc;
+    }
+
+    .col-check {
+      width: 44px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-text.ok { color: var(--ok); }
+    .status-text.warn { color: var(--warn); }
+    .status-text.error { color: var(--danger); }
+    .status-text.muted { color: var(--ink-soft); font-weight: 500; }
+
+    /* Sync Activity Log */
+    .log-list {
+      margin: 0;
+      padding: 16px 20px;
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #fafcfc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-list li {
+      color: var(--ink-soft);
+      border-bottom: 1px solid #edf2f1;
+      padding: 4px 0;
+    }
+
+    .log-list li:last-child {
+      border-bottom: none;
+    }
+
+    .log-list li.ok { color: var(--ok); }
+    .log-list li.error { color: var(--danger); }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 14px 16px;
+      }
+
+      main {
+        padding: 28px 16px 48px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-body,
+      .gate-panel {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="img/icon.png" alt="Patient Cards icon" onerror="this.style.display='none'">
+        <span>Patient Cards</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="index.html" class="btn-secondary">Back to Home</a>
+        <a href="plugin.html" class="btn-primary">Plugin View</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Verifying State -->
+    <section id="gate-loading" class="gate-panel" aria-live="polite">
+      <h2>Verifying administrator access</h2>
+      <p>Checking your DHIS2 session and user role permissions before loading datastore sync controls.</p>
+    </section>
+
+    <!-- Access Denied State -->
+    <section id="gate-denied" class="gate-panel hidden" aria-live="polite">
+      <h2>Administrator access required</h2>
+      <p id="denied-reason">
+        This page is restricted to users with a DHIS2 administrator role. Your current account does not have permission to pull or overwrite datastore configurations.
+      </p>
+      <p>
+        If you need to update printable card templates, please contact your DHIS2 system administrator.
+      </p>
+      <div class="gate-actions">
+        <a href="index.html" class="btn-primary">Return to Patient Cards</a>
+      </div>
+    </section>
+
+    <!-- Admin Sync Workspace (only shown after DHIS2 admin check succeeds) -->
+    <div id="admin-workspace" class="hidden">
+      <section class="hero">
+        <div class="meta-line">
+          <span>Administrator Tool</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span id="admin-user-label">Signed in as Administrator</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>Target: <code id="target-namespace-label">/api/dataStore/cardDesigner</code></span>
+        </div>
+        <h1>Pull Datastore Configurations</h1>
+        <p>
+          Connect to a remote DHIS2 instance to preview and pull the latest card configurations into this server's datastore.
+        </p>
+      </section>
+
+      <section class="section" aria-label="Source DHIS2 connection">
+        <div class="section-header">
+          <h2>Source DHIS2 Server</h2>
+          <p>Credentials are kept in memory only and cleared on page reload</p>
+        </div>
+
+        <div class="panel">
+          <form id="source-form" class="panel-body" autocomplete="off">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="source-url">Source DHIS2 Base URL</label>
+                <input
+                  type="url"
+                  id="source-url"
+                  name="sourceUrl"
+                  placeholder="https://source-dhis2.example.org"
+                  required
+                  spellcheck="false"
+                >
+                <span class="field-hint">
+                  Enter the root URL of the remote DHIS2 instance (for example, <code>https://play.im.dhis2.org/stable-2-40-5</code>). Ensure this server's origin is allowed in the source server's CORS Whitelist.
+                </span>
+              </div>
+
+              <div class="field">
+                <label for="namespace">Datastore Namespace</label>
+                <input
+                  type="text"
+                  id="namespace"
+                  name="namespace"
+                  class="mono-input"
+                  value="cardDesigner"
+                  pattern="[A-Za-z0-9._-]+"
+                  required
+                  spellcheck="false"
+                >
+                <span class="field-hint">Defaults to <code>cardDesigner</code> for Patient Cards templates.</span>
+              </div>
+
+              <div class="field">
+                <label>Authentication Method</label>
+                <div class="segmented" role="group" aria-label="Authentication method">
+                  <button type="button" id="mode-basic" aria-pressed="true">Username &amp; Password</button>
+                  <button type="button" id="mode-token" aria-pressed="false">Personal Access Token</button>
+                </div>
+                <span class="field-hint">Choose how to authenticate with the source DHIS2 API.</span>
+              </div>
+
+              <div class="field" id="group-username">
+                <label for="source-username">Username</label>
+                <input
+                  type="text"
+                  id="source-username"
+                  name="sourceUsername"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                >
+              </div>
+
+              <div class="field" id="group-password">
+                <label for="source-password">Password</label>
+                <input
+                  type="password"
+                  id="source-password"
+                  name="sourcePassword"
+                  autocomplete="new-password"
+                  required
+                >
+              </div>
+
+              <div class="field full hidden" id="group-token">
+                <label for="source-token">DHIS2 Personal Access Token</label>
+                <input
+                  type="password"
+                  id="source-token"
+                  name="sourceToken"
+                  class="mono-input"
+                  placeholder="d2pat_..."
+                  autocomplete="new-password"
+                >
+                <span class="field-hint">Sent via the <code>Authorization: ApiToken</code> header.</span>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="btn-fetch-keys">Fetch Remote Configs</button>
+                <button type="button" class="btn-secondary" id="btn-clear-creds">Clear Credentials</button>
+              </div>
+              <span class="security-note">Credentials are never saved to browser storage.</span>
+            </div>
+
+            <div id="status-banner" class="alert hidden" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="keys-section" class="section hidden" aria-label="Remote datastore keys">
+        <div class="section-header">
+          <h2>Available Datastore Keys</h2>
+          <p id="keys-summary">Select keys to pull into the local datastore</p>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-meta" id="selection-count">0 keys selected</div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-secondary" id="btn-select-all">Select All</button>
+              <button type="button" class="btn-secondary" id="btn-deselect-all">Deselect All</button>
+              <button type="button" class="btn-primary" id="btn-pull-selected" disabled>Pull Selected to Local Datastore</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-check"><span class="hidden">Select</span></th>
+                  <th>Key</th>
+                  <th>Local Status</th>
+                  <th>Sync Action</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="log-section" class="section hidden" aria-label="Sync activity log">
+        <div class="section-header">
+          <h2>Sync Log</h2>
+          <p>Session output</p>
+        </div>
+        <div class="panel">
+          <ul id="sync-log" class="log-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Patient Cards &middot; Administrator Datastore Sync</span>
+    <span>Host Origin: <code id="host-origin"></code></span>
+  </footer>
+
+  <script src="js/admin-sync.js"></script>
+</body>
+</html>

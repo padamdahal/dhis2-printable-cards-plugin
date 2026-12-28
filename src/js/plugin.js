@@ -1,6 +1,11 @@
-const hash = window.top.location.hash;
-const queryIndex = hash.indexOf('?');
-const queryString = hash.substring(queryIndex + 1);
+let queryString = '';
+try {
+	const hash = window.top.location.hash || '';
+	const queryIndex = hash.indexOf('?');
+	queryString = queryIndex >= 0 ? hash.substring(queryIndex + 1) : window.location.search.substring(1);
+} catch (e) {
+	queryString = window.location.search.substring(1);
+}
 const params = new URLSearchParams(queryString);
 
 const teiId = params.get('teiId');
@@ -15,13 +20,24 @@ console.log('PROGRAM ID =>'+programId);
 console.log('ORG UNIT ID =>'+orgUnitId);
 */
 
-const iframe = window.frameElement;
+let iframe = null;
+try {
+	iframe = window.frameElement;
+} catch (e) {
+	iframe = null;
+}
 
 window.addEventListener('load', function() {
 	resizeIframe();
 	fetch('../../../api/dataStore/cardDesigner')
-	.then(response => response.json())
+	.then(response => {
+		if (!response.ok) {
+			throw new Error('HTTP ' + response.status);
+		}
+		return response.json();
+	})
 	.then(data => {
+		if (!Array.isArray(data)) return;
 		data.forEach(card => {
 			//let path = (card.path) ? card.path : 'card.html';
 			let a = document.createElement('a');
@@ -32,12 +48,22 @@ window.addEventListener('load', function() {
 			a.href = '../../../api/apps/patient-cards/card.html?cardId='+encodeURIComponent(card)+'&teiId='+teiId+'&enrollmentId='+enrollmentId+'&programId='+programId+'&orgUnitId='+orgUnitId;
 			document.getElementById("card-list").appendChild(a);
 		});
+		resizeIframe();
 	}).catch(error => {
 		console.error('Error fetching JSON:', error);
+		if (!iframe) {
+			const list = document.getElementById("card-list");
+			if (list && !list.children.length) {
+				list.style.color = '#666';
+				list.style.fontSize = '90%';
+				list.textContent = 'No cards loaded. Open this plugin inside a DHIS2 enrollment dashboard to list cards from /api/dataStore/cardDesigner.';
+			}
+		}
 	});
 });
 
 function resizeIframe() {
+	if (!iframe) return;
 	const body = document.body;
 	const html = document.documentElement;
 	const height = Math.max(

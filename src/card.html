@@ -1,93 +1,282 @@
 <!DOCTYPE html>
 <html lang="ne">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Printable Card</title>
-    <style>
-        table.bordered td{border:1px solid #ddd}
-        * { box-sizing:border-box; margin:0; padding:5px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Printable Card — Patient Cards</title>
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --ink: #122624;
+      --ink-soft: #4a6360;
+      --brand: #0b6e63;
+      --brand-hover: #08564d;
+      --border: #d9e3e1;
+      --border-strong: #c1d0cd;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
 
-        body {
-            font-family: 'Noto Sans Devanagari', 'Arial Unicode MS', Arial, sans-serif;
-            background: #d0d0d0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            gap: 12px;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
 
-        .controls {
-            /*display: flex;
-            gap: 10px;*/
-            background: #fff;
-            padding: 10px 18px;
-            border-radius: 6px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .controls button {
-            padding: 7px 18px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
+    /* ── Header Bar (matched with index.html) ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
 
-        .btn-print  { background: #1a6bb5; color: #fff; }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      box-sizing: border-box;
+    }
 
-        #slip {
-            min-width: 794px;
-            background: #fff;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-            padding: 18px 22px;
-            font-size: 11.5px;
-            line-height: 1.5;
-        }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-        /* ── Print styles ── */
-        @media print {
-            body {
-                background: #fff;
-                padding: 0;
-            }
-            .controls{ display: none !important; }
-            #slip {
-                box-shadow: none;
-                width: 100%;
-                padding: 0; /*5mm 6mm*/;
-                font-size: 11px;
-            }
-            /*@page {
-                size: A4;
-                margin: 8mm;
-            }*/
-        }
-    </style>
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--border-strong);
+    }
+
+    .topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-print,
+    .btn-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .btn-print {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+    }
+
+    .btn-print:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-close {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-close:hover {
+      background: #eef3f2;
+      border-color: var(--ink-soft);
+    }
+
+    .btn-print:focus-visible,
+    .btn-close:focus-visible,
+    .topbar a:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* ── Card Canvas Wrapper ── */
+    .card-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px 56px;
+      overflow-x: auto;
+      box-sizing: border-box;
+    }
+
+    /* ── Card Content Styles (preserved from original card.html) ── */
+    #slip {
+      min-width: 794px;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      padding: 18px 22px;
+      font-family: 'Noto Sans Devanagari', 'Arial Unicode MS', Arial, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #000;
+      box-sizing: border-box;
+    }
+
+    #slip * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 5px;
+    }
+
+    #slip table.bordered td {
+      border: 1px solid #ddd;
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 14px 16px;
+        gap: 16px;
+      }
+
+      .nav {
+        display: none;
+      }
+
+      .card-stage {
+        padding: 20px 12px 40px;
+        align-items: flex-start;
+      }
+    }
+
+    /* ── Print styles ── */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .topbar {
+        display: none !important;
+      }
+      .card-stage {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+      #slip {
+        box-shadow: none;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        font-size: 11px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="img/icon.png" alt="Patient Cards icon" onerror="this.style.display='none'">
+        <span>Patient Cards</span>
+      </a>
 
-<div class="controls">
-    <button class="btn-print" id="btn-print">🖨️ Print</button>
-</div>
+      <nav class="nav" aria-label="Primary navigation">
+        
+      </nav>
 
-<div id="slip">
-    <div class="card" id="card"></div>
-</div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-print" id="btn-print">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print</span>
+        </button>
 
-<script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
-<script src="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/js/nepali.datepicker.v5.0.6.min.js" type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="growth-chart.js"></script>
-<script src="cards.js"></script>
-<script>
+        <button type="button" class="btn-close" id="btn-close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="card-stage">
+    <div id="slip">
+      <div class="card" id="card"></div>
+    </div>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
+  <script src="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/js/nepali.datepicker.v5.0.6.min.js" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/growth-chart.js"></script>
+  <script src="js/cards.js"></script>
+  <script>
     $(document).ready(function() {
-        $('#btn-print').on('click', function() {
-            window.print();
-        });
+      $('#btn-print').on('click', function() {
+        window.print();
+      });
+      $('#btn-close').on('click', function() {
+        window.close();
+      });
     });
-</script>
+  </script>
 </body>
 </html>
