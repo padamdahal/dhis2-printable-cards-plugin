@@ -27,7 +27,7 @@ window.addEventListener('load', function() {
 			a.appendChild(link);
 			a.title = card;
 			a.target = "_blank";
-			a.href = '../../../api/apps/Patient-Cards/card.html?cardId='+encodeURIComponent(card)+'&teiId='+teiId+'&enrollmentId='+enrollmentId+'&programId='+programId+'&orgUnitId='+orgUnitId;
+			a.href = '../../../api/apps/patient-cards/card.html?cardId='+encodeURIComponent(card)+'&teiId='+teiId+'&enrollmentId='+enrollmentId+'&programId='+programId+'&orgUnitId='+orgUnitId;
 			document.getElementById("card-list").appendChild(a);
 		});
 	}).catch(error => {

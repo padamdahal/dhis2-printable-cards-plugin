@@ -50,7 +50,7 @@ async function loadDataInCard() {
 		// if cardConfig has path
 		if (cardToRender.path) {
 			window.location.replace(
-				"../../../api/apps/Patient-Cards/" +
+				"../../../api/apps/patient-cards/" +
 					cardToRender.path +
 					"?teiId=" +
 					teiId +

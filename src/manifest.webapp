@@ -1,11 +1,16 @@
 {
-	"version":"1.0.0",
-	"name":"Patient Cards",
-	"appType":"APP",
-	"icons":{"48":"img/icon.png"},
-	"activities":{
-		"dhis":{"href":"card.html"}
+	"version": "1.0.0",
+	"name": "Patient Cards",
+	"short_name": "patient-cards",
+	"appType": "APP",
+	"launch_path": "index.html",
+	"plugin_launch_path": "plugin.html",
+	"icons": {
+		"48": "img/icon.png"
 	},
-	"plugin_launch_path":"plugin.html",
-	"short_name":"Patient Cards"
+	"activities": {
+		"dhis": {
+			"href": "*"
+		}
+	}
 }

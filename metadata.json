@@ -1,0 +1,5 @@
+{
+  "name": "Patient Cards",
+  "description": "DHIS2 Patient Cards web application for printable patient cards, care records, laboratory orders, and FHIR IPS summaries.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Cards — DHIS2 App</title>
+  <meta name="description" content="DHIS2 Patient Cards standard application and enrollment plugin for printable health cards, patient care records, laboratory orders, and FHIR IPS summaries.">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --surface-subtle: #eef3f2;
+      --ink: #122624;
+      --ink-soft: #4a6360;
+      --ink-faint: #758e8b;
+      --brand: #0b6e63;
+      --brand-hover: #08564d;
+      --border: #d9e3e1;
+      --border-strong: #c1d0cd;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav a {
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 44px 24px 72px;
+    }
+
+    .hero {
+      max-width: 720px;
+      margin-bottom: 40px;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-line code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .sep {
+      color: var(--ink-faint);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 3vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--ink-soft);
+      max-width: 64ch;
+    }
+
+    /* Sections */
+    .section {
+      margin-top: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* Modules Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      padding: 12px 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafcfc;
+    }
+
+    .mod-title {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    .mod-desc {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--brand);
+      white-space: nowrap;
+      padding: 6px 0;
+    }
+
+    .open-link:hover {
+      color: var(--brand-hover);
+      text-decoration: underline;
+    }
+
+    /* Integration Key-Value Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .spec-item {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .spec-item:nth-child(2n) {
+      border-right: none;
+    }
+
+    .spec-item:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .spec-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .spec-value {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .spec-note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 14px 16px;
+        gap: 16px;
+      }
+
+      .nav {
+        display: none;
+      }
+
+      main {
+        padding: 28px 16px 48px;
+      }
+
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .spec-item:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="img/icon.png" alt="Patient Cards icon" onerror="this.style.display='none'">
+        <span>Patient Cards</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#modules">Modules</a>
+        <a href="#entry-points">Entry Points</a>
+        <a href="plugin.html">Plugin View</a>
+        <a href="readme.html">Documentation</a>
+      </nav>
+
+      <a href="readme.html" class="btn-primary">Configuration Guide</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="meta-line">
+        <span>DHIS2 Standard App &amp; Plugin</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <code>/api/apps/patient-cards/</code>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <span>Version 1.0.0</span>
+      </div>
+      <h1>Patient Cards &amp; Clinical Print Views</h1>
+      <p>
+        This package operates both as a standalone DHIS2 application and as an embeddable Capture plugin.
+        Configure card templates in the <code>cardDesigner</code> datastore namespace and launch individual print views from patient enrollments.
+      </p>
+    </section>
+
+    <section class="section" id="modules">
+      <div class="section-header">
+        <h2>Application Modules</h2>
+        <p>Direct entry points bundled in this package</p>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Description</th>
+                <th>Path</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="mod-title">Printable Patient Card</span></td>
+                <td class="mod-desc">Renders datastore-configured single and repeatable clinical card sections for printing.</td>
+                <td class="mono">card.html</td>
+                <td><a class="open-link" href="card.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">Capture Enrollment Plugin</span></td>
+                <td class="mod-desc">Embeds into the DHIS2 enrollment dashboard to list available patient cards for the active enrollment.</td>
+                <td class="mono">plugin.html</td>
+                <td><a class="open-link" href="plugin.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">Patient Care Record</span></td>
+                <td class="mod-desc">Longitudinal patient portal view with clinical history, vitals, and trend visualizations.</td>
+                <td class="mono">patient-portal.html</td>
+                <td><a class="open-link" href="patient-portal.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">Laboratory Test Orders</span></td>
+                <td class="mod-desc">Order entry interface for requesting laboratory tests linked to DHIS2 tracker events.</td>
+                <td class="mono">laboratory.html</td>
+                <td><a class="open-link" href="laboratory.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">FHIR IPS Summary</span></td>
+                <td class="mod-desc">Transforms a DHIS2 tracker enrollment into an International Patient Summary (FHIR IPS) bundle.</td>
+                <td class="mono">fhir-ips.html</td>
+                <td><a class="open-link" href="fhir-ips.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">Transfer &amp; Referral Slip</span></td>
+                <td class="mod-desc">Printable referral and transfer form formatted for clinical handoffs.</td>
+                <td class="mono">transfer-slip-claude.html</td>
+                <td><a class="open-link" href="transfer-slip-claude.html">Open</a></td>
+              </tr>
+              <tr>
+                <td><span class="mod-title">Card Configuration Guide</span></td>
+                <td class="mod-desc">Reference guide for defining card sections, placeholders, and option sets in the datastore.</td>
+                <td class="mono">readme.html</td>
+                <td><a class="open-link" href="readme.html">Read Guide</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="entry-points">
+      <div class="section-header">
+        <h2>Manifest &amp; Entry Points</h2>
+        <p>Configured in <code>manifest.webapp</code></p>
+      </div>
+
+      <div class="panel">
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">Standard App Entry Point</div>
+            <div class="spec-value">launch_path: "index.html"</div>
+            <div class="spec-note">Loaded when opened directly from the DHIS2 Apps menu.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Plugin Entry Point</div>
+            <div class="spec-value">plugin_launch_path: "plugin.html"</div>
+            <div class="spec-note">Loaded inside DHIS2 Capture enrollment widgets and plugin slots.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Application Key &amp; Base Path</div>
+            <div class="spec-value">/api/apps/patient-cards/</div>
+            <div class="spec-note">Derived from <code>short_name: "patient-cards"</code> in the manifest.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Datastore Namespace</div>
+            <div class="spec-value">/api/dataStore/cardDesigner</div>
+            <div class="spec-note">Stores card definitions loaded by both the plugin and card renderer.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Patient Cards &middot; DHIS2 Web App &amp; Plugin</span>
+    <a href="manifest.webapp">View manifest.webapp</a>
+  </footer>
+</body>
+</html>

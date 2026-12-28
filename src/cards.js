@@ -61,7 +61,7 @@ async function loadDataInCard() {
 
 		// if cardConfig has path
 		if (cardToRender.path) {
-			let url = "../../../api/apps/Patient-Cards/" + cardToRender.path;
+			let url = "../../../api/apps/patient-cards/" + cardToRender.path;
 			url += "?teiId=" + teiId + "&enrollmentId=" + enrollmentId + "&programId=" + programId +	"&orgUnitId=" +	orgUnitId;
 			
 			window.location.replace(url);
