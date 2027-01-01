@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  const LOCAL_ME_URL = '../../../api/me.json?fields=id,username,displayName,authorities,userRoles[id,name,authorities]';
-  const LOCAL_DATASTORE_BASE = '../../../api/dataStore/';
+  const LOCAL_ME_URL = '../../../../api/me.json?fields=id,username,displayName,authorities,userRoles[id,name,authorities]';
+  const LOCAL_DATASTORE_BASE = '../../../../api/dataStore/';
   const NAMESPACE_PATTERN = /^[A-Za-z0-9._-]+$/;
 
   let authMode = 'basic'; // 'basic' | 'token'

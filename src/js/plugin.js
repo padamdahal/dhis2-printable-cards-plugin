@@ -12,6 +12,7 @@ const teiId = params.get('teiId');
 const enrollmentId = params.get('enrollmentId');
 const programId = params.get('programId');
 const orgUnitId = params.get('orgUnitId');
+const eventId = params.get('eventId');
 
 /*
 console.log('TEI ID =>'+teiId);
@@ -27,9 +28,43 @@ try {
 	iframe = null;
 }
 
+function buildQueryParams(cardKey) {
+	const query = new URLSearchParams();
+	if (cardKey) query.set('cardId', cardKey);
+	if (teiId) query.set('teiId', teiId);
+	if (enrollmentId) query.set('enrollmentId', enrollmentId);
+	if (programId) query.set('programId', programId);
+	if (orgUnitId) query.set('orgUnitId', orgUnitId);
+	if (eventId) query.set('eventId', eventId);
+	return query.toString();
+}
+
+function buildCardUrl(entry) {
+	const key = entry.key;
+	const rawPath = (typeof entry.path === 'string') ? entry.path.trim() : '';
+	const qs = buildQueryParams(key);
+
+	if (rawPath) {
+		let baseUrl;
+		if (/^https?:\/\//i.test(rawPath)) {
+			baseUrl = rawPath;
+		} else {
+			let targetPath = rawPath.replace(/^\/+/, '');
+			if (!targetPath.includes('/') && !['index.html', 'card.html', 'plugin.html', 'readme.html'].includes(targetPath)) {
+				targetPath = 'custom/' + targetPath;
+			}
+			baseUrl = '../../../api/apps/patient-cards/' + targetPath;
+		}
+		if (!qs) return baseUrl;
+		return baseUrl + (baseUrl.includes('?') ? '&' : '?') + qs;
+	}
+
+	return '../../../api/apps/patient-cards/card.html' + (qs ? '?' + qs : '');
+}
+
 window.addEventListener('load', function() {
 	resizeIframe();
-	fetch('../../../api/dataStore/cardDesigner')
+	fetch('../../../api/dataStore/cardDesigner?fields=name,path&paging=false&includeAll=true')
 	.then(response => {
 		if (!response.ok) {
 			throw new Error('HTTP ' + response.status);
@@ -37,16 +72,29 @@ window.addEventListener('load', function() {
 		return response.json();
 	})
 	.then(data => {
-		if (!Array.isArray(data)) return;
-		data.forEach(card => {
-			//let path = (card.path) ? card.path : 'card.html';
-			let a = document.createElement('a');
-			let link = document.createTextNode(card);
-			a.appendChild(link);
-			a.title = card;
+		let entries = [];
+		if (data && Array.isArray(data.entries)) {
+			entries = data.entries;
+		} else if (Array.isArray(data)) {
+			entries = data.map(item => (
+				typeof item === 'string'
+					? { key: item, name: item, path: null }
+					: item
+			));
+		}
+
+		const list = document.getElementById("card-list");
+		if (!list) return;
+
+		entries.forEach(entry => {
+			if (!entry || !entry.key) return;
+			const label = (typeof entry.name === 'string' && entry.name.trim()) ? entry.name.trim() : entry.key;
+			const a = document.createElement('a');
+			a.textContent = label;
+			a.title = label;
 			a.target = "_blank";
-			a.href = '../../../api/apps/patient-cards/card.html?cardId='+encodeURIComponent(card)+'&teiId='+teiId+'&enrollmentId='+enrollmentId+'&programId='+programId+'&orgUnitId='+orgUnitId;
-			document.getElementById("card-list").appendChild(a);
+			a.href = buildCardUrl(entry);
+			list.appendChild(a);
 		});
 		resizeIframe();
 	}).catch(error => {

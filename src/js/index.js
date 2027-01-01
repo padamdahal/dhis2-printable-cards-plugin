@@ -1,8 +1,10 @@
 (function () {
   'use strict';
 
-  const adminLink = document.getElementById('admin-sync-link');
-  if (!adminLink) return;
+  const adminElements = Array.prototype.slice.call(
+    document.querySelectorAll('[data-admin-only], #card-designer-link, #admin-sync-link')
+  );
+  if (adminElements.length === 0) return;
 
   function hasAdminAccess(me) {
     if (!me || typeof me !== 'object') return false;
@@ -35,10 +37,12 @@
     })
     .then(function (me) {
       if (hasAdminAccess(me)) {
-        adminLink.classList.remove('hidden');
+        adminElements.forEach(function (el) {
+          el.classList.remove('hidden');
+        });
       }
     })
     .catch(function () {
-      // Keep admin link hidden when not inside an authenticated DHIS2 session
+      // Keep admin links hidden when not inside an authenticated DHIS2 session
     });
 })();

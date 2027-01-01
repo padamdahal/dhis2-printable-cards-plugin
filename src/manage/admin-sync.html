@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Datastore Sync — Patient Cards Admin</title>
-  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="icon" type="image/png" href="../img/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -558,14 +558,15 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="index.html" class="brand">
-        <img src="img/icon.png" alt="Patient Cards icon" onerror="this.style.display='none'">
+      <a href="../index.html" class="brand">
+        <img src="../img/icon.png" alt="Patient Cards icon" onerror="this.style.display='none'">
         <span>Patient Cards</span>
       </a>
 
       <div class="topbar-actions">
-        <a href="index.html" class="btn-secondary">Back to Home</a>
-        <a href="plugin.html" class="btn-primary">Plugin View</a>
+        <a href="card-designer.html" class="btn-secondary">Card Designer</a>
+        <a href="../index.html" class="btn-secondary">Back to Home</a>
+        <a href="../plugin.html" class="btn-primary">Plugin View</a>
       </div>
     </div>
   </header>
@@ -587,7 +588,7 @@
         If you need to update printable card templates, please contact your DHIS2 system administrator.
       </p>
       <div class="gate-actions">
-        <a href="index.html" class="btn-primary">Return to Patient Cards</a>
+        <a href="../index.html" class="btn-primary">Return to Patient Cards</a>
       </div>
     </section>
 
@@ -755,6 +756,6 @@
     <span>Host Origin: <code id="host-origin"></code></span>
   </footer>
 
-  <script src="js/admin-sync.js"></script>
+  <script src="js/admin-sync.js?v=1.1.0"></script>
 </body>
 </html>

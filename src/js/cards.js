@@ -61,10 +61,15 @@ async function loadDataInCard() {
 
 		// if cardConfig has path
 		if (cardToRender.path) {
-			let url = "../../../api/apps/patient-cards/" + cardToRender.path;
+			let targetPath = cardToRender.path.replace(/^\/+/, "");
+			if (!targetPath.includes("/") && !["index.html", "card.html", "plugin.html", "readme.html"].includes(targetPath)) {
+				targetPath = "custom/" + targetPath;
+			}
+			let url = "../../../api/apps/patient-cards/" + targetPath;
 			url += "?teiId=" + teiId + "&enrollmentId=" + enrollmentId + "&programId=" + programId +	"&orgUnitId=" +	orgUnitId;
 			
 			window.location.replace(url);
+			return;
 		}
 
 		console.log("Preparing optionSet collection");

@@ -128,7 +128,7 @@
 	}
 	
 	async function loadData(){
-		const url = "../../../api/tracker/enrollments/"+enrollmentId+"?fields=*";
+		const url = "../../../../api/tracker/enrollments/"+enrollmentId+"?fields=*";
 		const enrollmentResponse = await fetchJSON(url);
 		const patientAttributes = convertTEAs(enrollmentResponse.attributes);
 		const fhirBundle = convertEnrollmentToIPS(enrollmentResponse, patientAttributes);
